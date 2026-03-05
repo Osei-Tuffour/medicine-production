@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawson Limited Company</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="pic.jpg" alt="logo" style="width: 30px;height: 30px;border-radius: 50%;">
+            <h1> Medicine Production </h1>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('daily', this)">Daily Entry</button>
+            <button class="nav-tab" onclick="showTab('records', this)">All Records</button>
+            <button class="nav-tab" onclick="showTab('weekly', this)">Weekly Report</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Daily Entry Tab -->
+            <div id="daily" class="tab-pane active">
+                <h2>📝 Record Daily Production</h2>
+
+                <form id="productionForm">
+
+                    <div class="form-group">
+                        <label for="date">Date:</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <!-- No Work Day Toggle -->
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="noWorkDay" onchange="toggleNoWorkDay()">
+                            <span>No Work Today</span>
+                        </label>
+                    </div>
+
+                    <!-- Reason for no work (shown when no work is checked) -->
+                    <div class="form-group" id="noWorkReasonGroup" style="display: none;">
+                        <label for="noWorkReason">Reason for No Work:</label>
+                        <select id="noWorkReason">
+                            <option value="">Select Reason</option>
+                            <option value="Holiday">Holiday</option>
+                            <option value="Weekend">Weekend</option>
+                            <option value="Machine Breakdown">Machine Breakdown</option>
+                            <option value="Lack of Materials">Lack of Materials</option>
+                            <option value="Staff Shortage">Staff Shortage</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Production inputs (disabled when no work) -->
+                    <div class="production-inputs">
+                        <div class="form-group">
+                            <label for="delaymanCaps">Delayman Caps (units):</label>
+                            <input type="number" id="delaymanCaps" step="0.1" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="delaymanCapsSpoiled">Delayman Caps - Spoiled (units):</label>
+                            <input type="number" id="delaymanCapsSpoiled" step="0.1" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lawcareMixture">Lawcare Mixture (units):</label>
+                            <input type="number" id="lawcareMixture" step="0.1" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lawcareMixtureSpoiled">Lawcare Mixture - Spoiled (units):</label>
+                            <input type="number" id="lawcareMixtureSpoiled" step="0.1" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lawsonHerbalMixture">Lawson Herbal Mixture (units):</label>
+                            <input type="number" id="lawsonHerbalMixture" step="0.1" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lawsonHerbalMixtureSpoiled">Lawson Herbal Mixture - Spoiled (units):</label>
+                            <input type="number" id="lawsonHerbalMixtureSpoiled" step="0.1" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="employees">Number of Employees Present:</label>
+                            <input type="number" id="employees" min="1" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Save Record</button>
+                </form>
+            </div>
+
+            <!-- All Records Tab -->
+            <div id="records" class="tab-pane">
+                <h2>📋 All Production Records</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Delayman (Good)</th>
+                                <th>Delayman (Spoiled)</th>
+                                <th>Lawcare (Good)</th>
+                                <th>Lawcare (Spoiled)</th>
+                                <th>Lawson (Good)</th>
+                                <th>Lawson (Spoiled)</th>
+                                <th>Employees</th>
+                                <th>Productivity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Weekly Report Tab -->
+            <div id="weekly" class="tab-pane">
+                <h2>📊 Weekly Production Report</h2>
+
+                <div class="week-selector">
+                    <label for="weekSelector">Select Week:</label>
+                    <input type="week" id="weekSelector" required>
+                    <button onclick="generateWeeklyReport()">Generate Report</button>
+                    <button class="btn-success" onclick="printReport()">Download Report</button>
+                </div>
+
+                <div id="weeklyReport"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Update Production Record</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editDate">Date:</label>
+                    <input type="date" id="editDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDelaymanCaps">Delayman Caps (units):</label>
+                    <input type="number" id="editDelaymanCaps" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDelaymanCapsSpoiled">Delayman Caps - Spoiled (units):</label>
+                    <input type="number" id="editDelaymanCapsSpoiled" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLawcareMixture">Lawcare Mixture (units):</label>
+                    <input type="number" id="editLawcareMixture" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLawcareMixtureSpoiled">Lawcare Mixture - Spoiled (units):</label>
+                    <input type="number" id="editLawcareMixtureSpoiled" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLawsonHerbalMixture">Lawson Herbal Mixture (units):</label>
+                    <input type="number" id="editLawsonHerbalMixture" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLawsonHerbalMixtureSpoiled">Lawson Herbal Mixture - Spoiled (units):</label>
+                    <input type="number" id="editLawsonHerbalMixtureSpoiled" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editEmployees">Number of Employees Present:</label>
+                    <input type="number" id="editEmployees" min="1" required>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit">Save Changes</button>
+                    <button type="button" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+<!-- jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+</html>
